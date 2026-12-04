@@ -244,7 +244,7 @@ dev = [
 
 [[package]]
 name = "horus-runtime"
-version = "0.10.0"
+version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -255,9 +255,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rich" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/28/5f/fb6c3d188cd0ee7e0966be0bfad50015f1f2bbe7a1a500ca331fb783161f/horus_runtime-0.10.0.tar.gz", hash = "sha256:40219de4c32bc3dd352dddaa608dc7beef4d1ce3a6eeaac75282ec591744189e", size = 456486, upload-time = "2026-11-14T18:58:03.339Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/52/e3fc597be972c69e58d081ce9b210e58007136648776cb944991c45da184/horus_runtime-0.13.0.tar.gz", hash = "sha256:5f3936940b24f1205bf9dd0f4c015d409368241274a711e90ab6ec5a201f09da", size = 483251, upload-time = "2026-12-04T14:34:27.486Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/77/6e/a7de4adf32041cc0e3fcac35d810c395b63822712d0534c4c3bb624cb59b/horus_runtime-0.10.0-py3-none-any.whl", hash = "sha256:680a40a935425f1a23663f378a41e3cdff17c7ef32a100550c3e573c3da57eef", size = 368230, upload-time = "2026-11-14T18:58:01.855Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/0a/6cf5157ffb395875750e345d3efd97161b2d9d7acf00da66bea8c1fcc128/horus_runtime-0.13.0-py3-none-any.whl", hash = "sha256:46924189d581757d88bd59eb52970c56b803e096ae9c4855cb33f8ef8430cfe1", size = 381974, upload-time = "2026-12-04T14:34:25.928Z" },
 ]
 
 [[package]]

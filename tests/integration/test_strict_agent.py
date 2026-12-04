@@ -34,7 +34,7 @@ from horus_agent import policy
 from horus_agent import target as target_mod
 from horus_agent.config import AgentConfig
 from horus_agent.daemon import Agent
-from horus_agent.guard import EXECUTION_ID
+from horus_agent.guard import EXECUTION_ID, STAGED_INPUTS, TASK_DIRS
 from horus_agent.manifest import build_manifest_from_workflow
 from horus_agent.target import AgentTarget
 from tests.conftest import AGENT_NAME, AGENT_TOKEN
@@ -394,13 +394,14 @@ async def test_a_real_runtime_run_passes_the_strict_agent(
     done = [p for p in real_agent.rglob("o") if p.is_file()]
     assert done and done[0].read_text() == "data\nA\nB\n"
     # The monitor's read-backs: quiet, from the task's own working dir.
-    (cwd,) = (real_agent / "crunch").iterdir()
+    task_dir = real_agent / TASK_DIRS / "crunch"
+    (cwd,) = task_dir.iterdir()
     assert EXECUTION_ID.fullmatch(cwd.name)
     with running_task("crunch"):
         for name in (".horus_host.txt", ".horus_resource.txt"):
             with pytest.raises(TaskExecutionError, match="Uploads are off"):
                 await target.get_file(str(cwd / name))
-    await _refused_below_the_execution_dir(target, real_agent / "crunch", cwd)
+    await _refused_below_the_execution_dir(target, task_dir, cwd)
 
 
 async def _refused_below_the_execution_dir(
@@ -414,6 +415,13 @@ async def _refused_below_the_execution_dir(
             task_dir / cwd.name / ("b" * 32) / "o",
             cwd / "undeclared.txt",
             cwd / "setup.py",
+            task_dir.parent / "stranger" / "o",
+            task_dir.parent / "o" / "x",  # an output, not a task
+            task_dir.parent.parent / STAGED_INPUTS / "undeclared.txt",
+            # The runtime's folders take their place at the run's top only.
+            task_dir.parent.parent / STAGED_INPUTS / STAGED_INPUTS / "u.txt",
+            cwd / STAGED_INPUTS / "undeclared.txt",
+            cwd / TASK_DIRS / "x",
         ):
             with pytest.raises(TaskExecutionError, match=r"release|code that"):
                 await target.put_file(b"x", str(bad))
