@@ -13,7 +13,7 @@ PROJECT_NAME = horus_agent
 ORGANIZATION = Temple Compute
 LICENSE_TMPL = .mit.tmpl
 
-.PHONY: test lint format type-check clean help ruff-check ruff-format-check mypy-check add-license-headers
+.PHONY: test lint format type-check clean help release ruff-check ruff-format-check mypy-check add-license-headers
 
 help:
 	@echo "Available commands:"
@@ -25,6 +25,7 @@ help:
 	@echo "  format              Format code with ruff"
 	@echo "  type-check          Run type checking"
 	@echo "  clean               Remove cache files"
+	@echo "  release             Tag origin/main and publish a release (ARGS=--dry-run to preview)"
 
 test:
 	# Set PYTHONPATH to current directory to ensure tests can find other test modules
@@ -61,3 +62,6 @@ clean:
 	find . -type f -name "*.pyc" -delete
 	rm -rf .coverage htmlcov/ .pytest_cache/
 	rm -rf *.egg-info/ build/ dist/
+
+release:
+	scripts/release.sh $(ARGS)
