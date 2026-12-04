@@ -30,6 +30,7 @@ from typing import Any
 from horus_agent import native, seal
 from horus_agent.guard import (
     EXECUTION_ID,
+    RUNTIME_DIRS,
     SAFE_PATH,
     Admitted,
     Guard,
@@ -160,7 +161,7 @@ def _scan(
                         folder not in (cwd, root)
                         and EXECUTION_ID.fullmatch(entry.name)
                         and entry.is_dir(follow_symlinks=False)
-                    ):
+                    ) or (folder == root and entry.name in RUNTIME_DIRS):
                         continue
                     if (
                         not guard.layout_allows(entry.name, allowed)

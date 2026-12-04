@@ -191,7 +191,13 @@ open agent reads them back; a strict agent runs commands unmodified, so
 nothing writes them there.
 """
 META_NAMES = MONITOR_FILES
-HORUS_OWN = frozenset({".horus", ".horus_job"}) | META_NAMES
+TASK_DIRS = ".horus_tasks"
+"""Folder horus-runtime 0.13 puts task working dirs in: ``<task>/<exec>``."""
+STAGED_INPUTS = ".horus_in"
+"""Folder horus-runtime (0.10.1 on) copies inputs from another machine into."""
+RUNTIME_DIRS = frozenset({TASK_DIRS, STAGED_INPUTS})
+"""The runtime's folders: allowed at the top of a run's folder only."""
+HORUS_OWN = frozenset({".horus", ".horus_job"}) | RUNTIME_DIRS | META_NAMES
 SIDE_NAMES = frozenset({"side-artifacts"})
 """Folders the agent makes in a working directory for a task's samples."""
 """The only hidden names the runtime and the agent write into a run."""
@@ -583,7 +589,7 @@ class Guard:
         if manifest is not None:
             self.plain(manifest)
         return (
-            HORUS_OWN
+            (HORUS_OWN - RUNTIME_DIRS)
             | SIDE_NAMES
             | frozenset(manifest.layout if manifest else ())
         )
@@ -616,6 +622,7 @@ class Guard:
                     raise PolicyRefusedError(problem)
             tops = [tuple(t.split("/")) for t in manifest.tasks]
             tops += [tuple(t.split("[")[0].split("/")) for t in manifest.tasks]
+            rel = self.below_runtime_dir(rel, tops)
             depth = 0
             while True:
                 if len(rel) <= depth:
@@ -641,6 +648,27 @@ class Guard:
                     # level, whose content follows the working dir's rules.
                     self.check_execution_dir(root.joinpath(*rel[: depth + 1]))
                     depth += 1
+
+    @staticmethod
+    def below_runtime_dir(
+        rel: tuple[str, ...], tops: list[tuple[str, ...]]
+    ) -> tuple[str, ...]:
+        """
+        *rel* without the runtime's own folder at its top: copied inputs
+        land at ``.horus_in/<name>``, task working dirs at
+        ``.horus_tasks/<task>/<exec>``, which holds tasks only.
+        """
+        if rel[0] == STAGED_INPUTS:
+            return rel[1:]
+        if rel[0] != TASK_DIRS:
+            return rel
+        rel = rel[1:]
+        if rel and rel[0].split("[")[0] not in {t[0] for t in tops}:
+            raise PolicyRefusedError(
+                f"{rel[0]!r} is not a task of the approved release, so "
+                "nothing may be staged there"
+            )
+        return rel
 
     @staticmethod
     def check_execution_dir(path: Path) -> None:
@@ -917,7 +945,10 @@ class Guard:
         """The run root holding *path* and the first name below it."""
         for root in self.roots(run_id):
             if path.is_relative_to(root) and path != root:
-                return root, path.relative_to(root).parts[0]
+                rel = path.relative_to(root).parts
+                if rel[0] in RUNTIME_DIRS and len(rel) > 1:
+                    return root / rel[0], rel[1]
+                return root, rel[0]
         return None
 
     def note_made(self, run_id: str | None, path: Path) -> None:
