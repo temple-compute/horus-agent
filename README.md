@@ -312,9 +312,10 @@ HORUS_AGENT_SLURM_ITEST=1 uv run pytest --no-cov tests/integration/test_slurm_cl
 
 ## Releasing
 
-Releases use calendar versions, like tc-os: tag `vYYYY.M.D.N` (UTC date, no
-zero padding; `N` starts at 1 each day), so the package version is the tag
-without the `v`, e.g. `2026.12.4.1`. Merging to `main` does not release.
+Releases use calendar versions, like tc-os: the first release of a UTC day is
+tagged `vYYYY.M.D`, later ones that day `vYYYY.M.D.1`, `.2`, ... (no zero
+padding). The package version is the tag without the `v`, e.g. `2026.12.4` or
+`2026.12.4.1`. Merging to `main` does not release.
 
 ```bash
 make release ARGS=--dry-run   # print the next tag
@@ -322,4 +323,4 @@ make release                  # signed tag on origin/main, push, GitHub release
 ```
 
 Publishing the GitHub release builds the package, attaches it and a hash-locked `requirements.txt` to the release, and uploads it to PyPI. The
-workflow rejects tags that are not `vYYYY.M.D.N`.
+workflow rejects tags that are not `vYYYY.M.D[.N]`.
