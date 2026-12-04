@@ -223,7 +223,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "certifi", specifier = ">=2024.2.2" },
-    { name = "horus-runtime", specifier = ">=0.9.0,<0.11" },
+    { name = "horus-runtime", specifier = ">=0.9.0" },
     { name = "httpx", specifier = ">=0.28,<0.29" },
     { name = "pydantic", specifier = ">=2.0,<3" },
     { name = "pyyaml", specifier = ">=6,<7" },
@@ -231,7 +231,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "horus-slurm", specifier = "==0.6.2" },
+    { name = "horus-slurm", specifier = ">=0.6.2" },
     { name = "licenseheaders", specifier = "~=0.8" },
     { name = "mypy", specifier = "~=1.19" },
     { name = "pre-commit", specifier = "~=4.0" },
